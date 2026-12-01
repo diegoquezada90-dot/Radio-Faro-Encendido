@@ -50,6 +50,14 @@ jobs:
           PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Instalar nueva pantalla Radio Faro
+        shell: bash
+        run: |
+          TARGET="$PROJECT_DIR/app/src/main/java/cl/faroencendido/radio/MainActivity.kt"
+          mkdir -p "$(dirname "$TARGET")"
+          cp MainActivityV2.kt "$TARGET"
+          echo "Nueva pantalla instalada en el proyecto."
+
       - name: Corregir compatibilidad Java y Kotlin
         shell: bash
         run: |
