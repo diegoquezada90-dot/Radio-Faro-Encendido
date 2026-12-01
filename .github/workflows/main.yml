@@ -14,7 +14,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -24,7 +23,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
 
       - name: Preparar Android
         uses: android-actions/setup-android@v4
@@ -61,65 +59,83 @@ jobs:
           import re
 
           project = Path(os.environ["PROJECT_DIR"])
-          files = [
-              project / "app" / "build.gradle",
-              project / "app" / "build.gradle.kts"
-          ]
-          f = next((p for p in files if p.exists()), None)
-          if f is None:
+          groovy = project / "app" / "build.gradle"
+          kotlin = project / "app" / "build.gradle.kts"
+          build_file = groovy if groovy.exists() else kotlin
+
+          if not build_file.exists():
               raise SystemExit("No se encontró app/build.gradle")
 
-          s = f.read_text()
+          source = build_file.read_text()
 
-          if f.suffix == ".kts":
-              s = re.sub(
-                  r"sourceCompatibility\s*=\s*JavaVersion\.VERSION_\w+",
-                  "sourceCompatibility = JavaVersion.VERSION_17", s)
-              s = re.sub(
-                  r"targetCompatibility\s*=\s*JavaVersion\.VERSION_\w+",
-                  "targetCompatibility = JavaVersion.VERSION_17", s)
-              s = re.sub(
-                  r'jvmTarget\s*=\s*["\'][^"\']+["\']',
-                  'jvmTarget = "17"', s)
-              if "compileOptions" not in s:
-                  s = s.replace("android {", """android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }""", 1)
-              if "kotlinOptions" not in s:
-                  s = s.replace("android {", """android {
-              kotlinOptions { jvmTarget = "17" }""", 1)
+          if build_file.suffix == ".gradle":
+              if "compileOptions" not in source:
+                  source = source.replace(
+                      "android {",
+                      "android {\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }",
+                      1
+                  )
+              else:
+                  source = re.sub(
+                      r"sourceCompatibility\s+JavaVersion\.VERSION_\w+",
+                      "sourceCompatibility JavaVersion.VERSION_17", source
+                  )
+                  source = re.sub(
+                      r"targetCompatibility\s+JavaVersion\.VERSION_\w+",
+                      "targetCompatibility JavaVersion.VERSION_17", source
+                  )
+
+              if "kotlinOptions" not in source:
+                  source = source.replace(
+                      "android {",
+                      'android {\n    kotlinOptions { jvmTarget = "17" }',
+                      1
+                  )
+              else:
+                  source = re.sub(
+                      r'jvmTarget\s*=\s*["\'][^"\']+["\']',
+                      'jvmTarget = "17"', source
+                  )
           else:
-              s = re.sub(
-                  r"sourceCompatibility\s+JavaVersion\.VERSION_\w+",
-                  "sourceCompatibility JavaVersion.VERSION_17", s)
-              s = re.sub(
-                  r"targetCompatibility\s+JavaVersion\.VERSION_\w+",
-                  "targetCompatibility JavaVersion.VERSION_17", s)
-              s = re.sub(
-                  r'jvmTarget\s*=\s*["\'][^"\']+["\']',
-                  'jvmTarget = "17"', s)
-              if "compileOptions" not in s:
-                  s = s.replace("android {", """android {
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }""", 1)
-              if "kotlinOptions" not in s:
-                  s = s.replace("android {", """android {
-              kotlinOptions { jvmTarget = "17" }""", 1)
+              if "compileOptions" not in source:
+                  source = source.replace(
+                      "android {",
+                      "android {\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }",
+                      1
+                  )
+              else:
+                  source = re.sub(
+                      r"sourceCompatibility\s*=\s*JavaVersion\.VERSION_\w+",
+                      "sourceCompatibility = JavaVersion.VERSION_17", source
+                  )
+                  source = re.sub(
+                      r"targetCompatibility\s*=\s*JavaVersion\.VERSION_\w+",
+                      "targetCompatibility = JavaVersion.VERSION_17", source
+                  )
 
-          f.write_text(s)
+              if "kotlinOptions" not in source:
+                  source = source.replace(
+                      "android {",
+                      'android {\n    kotlinOptions { jvmTarget = "17" }',
+                      1
+                  )
+              else:
+                  source = re.sub(
+                      r'jvmTarget\s*=\s*["\'][^"\']+["\']',
+                      'jvmTarget = "17"', source
+                  )
+
+          build_file.write_text(source)
           print("Compatibilidad Java/Kotlin configurada en 17.")
           PY
 
-      -  name: Preparar Gradle
+      - name: Preparar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Compilar APK
+        shell: bash
         run: |
           cd "$PROJECT_DIR"
           gradle assembleDebug --stacktrace
