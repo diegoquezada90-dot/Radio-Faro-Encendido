@@ -23,7 +23,7 @@ jobs:
           java-version: '17'
 
       - name: Preparar Android
-        run: unzip -o "Radio_Faro_Encendido_Proyecto_Android_v2(1).zip" -d .
+        uses: android-actions/setup-android@v4
 
       - name: Preparar Gradle
         uses: gradle/actions/setup-gradle@v4
