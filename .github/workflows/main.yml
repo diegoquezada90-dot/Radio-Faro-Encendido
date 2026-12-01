@@ -35,7 +35,7 @@ jobs:
       - name: Extraer proyecto
         shell: bash
         run: |
-          ZIP_FILE="$(find . -maxdepth 1 -type f -iname 'Radio_Faro_Encendido*.zip' | head -n 1)"
+           ZIP_FILE="Radio_Faro_Encendido_2_0_proyecto_fuente_logo_correcto.zip"
           if [ -z "$ZIP_FILE" ]; then
             echo "No se encontró el ZIP del proyecto."
             exit 1
