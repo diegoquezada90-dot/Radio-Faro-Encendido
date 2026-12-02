@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "242648336007",
+    "project_id": "radio-faro-encendido",
+    "storage_bucket": "radio-faro-encendido.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:242648336007:android:708bbbbe1ced1d584b5a22",
+        "android_client_info": {
+          "package_name": "cl.faroencendido.radio"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWuXnECRBhHmI3-u_vy_RlMEJiKSnInl4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
