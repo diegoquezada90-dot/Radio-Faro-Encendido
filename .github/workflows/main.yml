@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - "*.zip"
+      - "MainActivityV2.kt"
+      - "google-services.json"
       - ".github/workflows/main.yml"
 
 permissions:
@@ -14,6 +16,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -36,27 +39,68 @@ jobs:
         shell: bash
         run: |
           ZIP_FILE="Radio_Faro_Encendido_2_0_proyecto_fuente_logo_correcto.zip"
-          if [ -z "$ZIP_FILE" ]; then
-            echo "No se encontró el ZIP del proyecto."
-            exit 1
-          fi
+
+          test -f "$ZIP_FILE"
+          test -f "google-services.json"
+
           mkdir -p android-project
           unzip -q "$ZIP_FILE" -d android-project
+
           SETTINGS_FILE="$(find android-project \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)"
-          if [ -z "$SETTINGS_FILE" ]; then
-            echo "No se encontró settings.gradle."
-            exit 1
-          fi
+          test -n "$SETTINGS_FILE"
+
           PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Instalar nueva pantalla Radio Faro
+          cp google-services.json "$PROJECT_DIR/app/google-services.json"
+
+      - name: Instalar nueva pantalla
         shell: bash
         run: |
           TARGET="$PROJECT_DIR/app/src/main/java/cl/faroencendido/radio/MainActivity.kt"
           mkdir -p "$(dirname "$TARGET")"
           cp MainActivityV2.kt "$TARGET"
-          echo "Nueva pantalla instalada en el proyecto."
+
+      - name: Configurar Firebase
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          project = Path(os.environ["PROJECT_DIR"])
+          root = project / "build.gradle"
+          app = project / "app" / "build.gradle"
+
+          if not root.exists() or not app.exists():
+              raise SystemExit("No se encontraron los archivos Gradle.")
+
+          source = root.read_text()
+          if "com.google.gms.google-services" not in source:
+              source = source.replace(
+                  "plugins {",
+                  "plugins {\n    id 'com.google.gms.google-services' version '4.4.2' apply false",
+                  1
+              )
+          root.write_text(source)
+
+          source = app.read_text()
+          if "com.google.gms.google-services" not in source:
+              source = source.replace(
+                  "plugins {",
+                  "plugins {\n    id 'com.google.gms.google-services'",
+                  1
+              )
+
+          if "firebase-bom" not in source:
+              source = source.replace(
+                  "dependencies {",
+                  "dependencies {\n    implementation platform('com.google.firebase:firebase-bom:33.7.0')\n    implementation 'com.google.firebase:firebase-firestore'",
+                  1
+              )
+
+          app.write_text(source)
+          PY
 
       - name: Corregir compatibilidad Java y Kotlin
         shell: bash
@@ -83,26 +127,11 @@ jobs:
                       "android {\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }",
                       1
                   )
-              else:
-                  source = re.sub(
-                      r"sourceCompatibility\s+JavaVersion\.VERSION_\w+",
-                      "sourceCompatibility JavaVersion.VERSION_17", source
-                  )
-                  source = re.sub(
-                      r"targetCompatibility\s+JavaVersion\.VERSION_\w+",
-                      "targetCompatibility JavaVersion.VERSION_17", source
-                  )
-
               if "kotlinOptions" not in source:
                   source = source.replace(
                       "android {",
                       'android {\n    kotlinOptions { jvmTarget = "17" }',
                       1
-                  )
-              else:
-                  source = re.sub(
-                      r'jvmTarget\s*=\s*["\'][^"\']+["\']',
-                      'jvmTarget = "17"', source
                   )
           else:
               if "compileOptions" not in source:
@@ -111,30 +140,14 @@ jobs:
                       "android {\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }",
                       1
                   )
-              else:
-                  source = re.sub(
-                      r"sourceCompatibility\s*=\s*JavaVersion\.VERSION_\w+",
-                      "sourceCompatibility = JavaVersion.VERSION_17", source
-                  )
-                  source = re.sub(
-                      r"targetCompatibility\s*=\s*JavaVersion\.VERSION_\w+",
-                      "targetCompatibility = JavaVersion.VERSION_17", source
-                  )
-
               if "kotlinOptions" not in source:
                   source = source.replace(
                       "android {",
                       'android {\n    kotlinOptions { jvmTarget = "17" }',
                       1
                   )
-              else:
-                  source = re.sub(
-                      r'jvmTarget\s*=\s*["\'][^"\']+["\']',
-                      'jvmTarget = "17"', source
-                  )
 
           build_file.write_text(source)
-          print("Compatibilidad Java/Kotlin configurada en 17.")
           PY
 
       - name: Preparar Gradle
