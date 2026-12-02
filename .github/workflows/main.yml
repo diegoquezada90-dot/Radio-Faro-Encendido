@@ -60,7 +60,8 @@ jobs:
           TARGET="$PROJECT_DIR/app/src/main/java/cl/faroencendido/radio/MainActivity.kt"
           mkdir -p "$(dirname "$TARGET")"
           cp MainActivityV2.kt "$TARGET"
-
+          mkdir -p "$PROJECT_DIR/app/src/main/res/drawable"
+          cp hero_radio.png "$PROJECT_DIR/app/src/main/res/drawable/hero_radio.png"
       - name: Configurar Firebase
         shell: bash
         run: |
