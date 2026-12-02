@@ -110,28 +110,19 @@ private fun RadioHome(isPlaying: Boolean, onPlayPause: () -> Unit) {
     var showAbout by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState())) {
-        Column(
-            Modifier.fillMaxWidth().background(Navy).padding(horizontal = 22.dp, vertical = 22.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Image(
-                painter = painterResource(R.drawable.logo_faro),
-                contentDescription = "Logo de Faro Encendido",
-                modifier = Modifier.size(width = 150.dp, height = 112.dp)
-            )
-            Spacer(Modifier.height(8.dp))
-            Text("RADIO FARO ENCENDIDO", color = Color.White, fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(6.dp))
-            Text("Una voz de fe, enseñanza y esperanza", color = Gold, fontSize = 13.sp,
-                textAlign = TextAlign.Center)
-        }
+        Image(
+            painter = painterResource(R.drawable.hero_radio),
+            contentDescription = "Portada de Radio Faro Encendido",
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            alignment = Alignment.TopCenter,
+            modifier = Modifier.fillMaxWidth().height(300.dp)
+        )
 
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp)) {
             Row(Modifier.align(Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF2D8A58)))
+                Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFF2D8A58)))
                 Spacer(Modifier.width(8.dp))
-                Text("SEÑAL EN VIVO", color = Color(0xFF26764B), fontSize = 12.sp,
+                Text("SEÑAL EN VIVO", color = Color(0xFF26764B), fontSize = 13.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             }
             Spacer(Modifier.height(14.dp))
@@ -165,28 +156,35 @@ private fun RadioHome(isPlaying: Boolean, onPlayPause: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
 
-            ActionCard("Comentarios y saludos", "Comparte un mensaje con la comunidad",
-                { Icon(Icons.Outlined.Chat, null, tint = Gold, modifier = Modifier.size(23.dp)) }) {
+            ActionCard("Comentarios y saludos", "Tu voz también cuenta",
+                { Icon(Icons.Outlined.Chat, null, tint = Navy, modifier = Modifier.size(30.dp)) }) {
                 showComments = true
             }
-            ActionCard("WhatsApp", "Comunícate directamente con nosotros",
-                { Text("W", color = Gold, fontSize = 23.sp, fontWeight = FontWeight.Bold) }) {
+            ActionCard("Contáctanos por WhatsApp", "Escríbenos directamente",
+                {
+                    Box(
+                        Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF20C767)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("☎", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    }
+                }) {
                 try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WHATSAPP_URL))) }
                 catch (_: Exception) {
                     Toast.makeText(context, "No se pudo abrir WhatsApp", Toast.LENGTH_SHORT).show()
                 }
             }
-            ActionCard("¿Quiénes somos?", "Conoce la historia y misión de Faro Encendido",
-                { Icon(Icons.Outlined.Info, null, tint = Gold, modifier = Modifier.size(23.dp)) }) {
+            ActionCard("¿Quiénes somos?", "Conoce nuestra identidad, propósito y el objetivo de la radio",
+                {
+                    Image(
+                        painter = painterResource(R.drawable.foto_pastoral),
+                        contentDescription = "Fotografía pastoral original",
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }) {
                 showAbout = true
             }
-
-            Spacer(Modifier.height(24.dp))
-            Text("FARO ENCENDIDO", color = Navy, fontSize = 12.sp,
-                fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
-            Spacer(Modifier.height(8.dp))
-            Text("Una identidad institucional cristiana, con distintas iniciativas y un mismo propósito: servir a Dios y compartir su Palabra.",
-                color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
         }
         Text("© Faro Encendido", color = Muted, fontSize = 11.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 22.dp))
@@ -202,16 +200,20 @@ private fun ActionCard(title: String, subtitle: String, icon: @Composable () -> 
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
         color = Color.White,
         shape = RoundedCornerShape(15.dp)) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Navy),
-                contentAlignment = Alignment.Center) { icon() }
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(62.dp).clip(RoundedCornerShape(10.dp)).background(Color.White),
+                contentAlignment = Alignment.Center
+            ) { icon() }
+            Spacer(Modifier.width(14.dp))
+            Box(Modifier.width(3.dp).height(58.dp).background(Gold, RoundedCornerShape(2.dp)))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, color = Navy, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(3.dp))
-                Text(subtitle, color = Muted, fontSize = 11.sp)
+                Text(title, color = Navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Text(subtitle, color = Navy, fontSize = 12.sp, lineHeight = 16.sp)
             }
-            Text("›", color = Gold, fontSize = 25.sp)
+            Text("›", color = Navy, fontSize = 28.sp)
         }
     }
 }
